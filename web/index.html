@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rastro neon</title>
+<meta name="description" content="Jogo de motos de luz em uma arena neon. Feche os adversários com a sua parede e entre no ranking.">
+<meta name="theme-color" content="#03151b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 -2 10 10'%3E%3Cpath d='M0 6V0H4V3H0M2.4 3V4.5H4V6' fill='none' stroke='%2300b8cc' stroke-width='1.2'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="arena" aria-label="Arena do jogo"></canvas>
+
+<header class="bar">
+  <a href="#inicio" class="brand" aria-label="Rastro, início"><svg viewBox="-1 -1 36 8" aria-hidden="true"><use href="#logo"/></svg></a>
+  <nav>
+    <a href="#ranking">Ranking</a>
+    <a href="#como-jogar">Como jogar</a>
+    <button id="sound" class="plain" aria-pressed="true">Som ligado</button>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" class="hero">
+    <h1>
+      <svg viewBox="-1 -1 36 8" role="img" aria-label="Rastro">
+        <defs>
+          <g id="logo">
+            <path pathLength="1" d="M0 6V0H4V3H0M2.4 3V4.5H4V6"/>
+            <path pathLength="1" d="M6 6V0H10V6M6 3.6H10"/>
+            <path pathLength="1" d="M16 0H12V3H16V6H12"/>
+            <path pathLength="1" d="M18 0H22M20 0V6"/>
+            <path pathLength="1" d="M24 6V0H28V3H24M26.4 3V4.5H28V6"/>
+            <path pathLength="1" d="M30 6V0H34V6Z"/>
+          </g>
+        </defs>
+        <use href="#logo"/>
+      </svg>
+    </h1>
+    <p>Sua moto deixa uma parede de luz. Feche os adversários com ela e não bata em nada.</p>
+    <button id="play" class="primary">Jogar</button>
+  </section>
+
+  <div class="ground">
+    <section id="ranking" class="wrap split">
+      <div>
+        <h2>Ranking</h2>
+        <p id="ranking-note">As dez melhores partidas, uma por nome.</p>
+      </div>
+      <ol id="ranking-list" aria-live="polite"></ol>
+    </section>
+
+    <section id="como-jogar" class="wrap">
+      <h2>Como jogar</h2>
+      <div class="rules">
+        <article>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><path class="me" d="M14 66V22H66"/><path class="foe" d="M106 12V44H78V24"/><circle class="hit" cx="78" cy="22" r="5"/></svg>
+          <h3>Feche o caminho</h3>
+          <p>Quem bate em qualquer parede, ou na borda, sai da rodada. A parede de luz de quem saiu some.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><path class="me" d="M10 58H72"/><path class="me fast" d="M80 58H88M94 58H100M106 58H110"/><path class="foe" d="M10 30H60"/></svg>
+          <h3>Use o turbo</h3>
+          <p>Dobra a sua velocidade enquanto houver energia. Serve para cortar a frente de alguém ou escapar.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 120 80" aria-hidden="true"><path class="me" d="M60 72V52"/><path class="foe" d="M26 8V30M60 8V22M94 8V36"/></svg>
+          <h3>Suba de fase</h3>
+          <p>Cada fase é mais rápida, com inimigos que enxergam mais longe. Você tem três vidas.</p>
+        </article>
+      </div>
+      <dl class="keys">
+        <div><dt><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Virar</dd></div>
+        <div><dt><kbd>Espaço</kbd></dt><dd>Turbo, enquanto segurar</dd></div>
+        <div><dt><kbd>P</kbd></dt><dd>Pausar</dd></div>
+        <div><dt>No celular</dt><dd>Deslize para virar e segure o botão do turbo</dd></div>
+      </dl>
+    </section>
+
+    <footer class="wrap">
+      <p>A API repete cada partida para calcular a pontuação, então o ranking não aceita números inventados.</p>
+    </footer>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <div class="stat"><span>Pontos</span><strong id="score">0</strong></div>
+  <div class="stat mid"><span id="level">Fase 1</span><div id="lives" role="img"></div></div>
+  <div class="stat end"><span>Recorde</span><strong id="record">0</strong></div>
+  <div id="energy" role="img" aria-label="Energia do turbo"><i></i></div>
+  <button id="boost" aria-label="Turbo">Turbo</button>
+  <button id="pause" class="plain">Pausar</button>
+</div>
+
+<div id="banner" role="status"></div>
+
+<dialog id="paused">
+  <h2>Pausado</h2>
+  <div class="actions"><button id="resume" class="primary">Continuar</button><button id="quit" class="plain">Sair da partida</button></div>
+</dialog>
+
+<dialog id="over">
+  <h2>Fim de jogo</h2>
+  <p class="final"><strong id="final-score">0</strong> pontos</p>
+  <p id="final-detail"></p>
+  <form id="save">
+    <label for="name">Seu nome no ranking</label>
+    <div class="row"><input id="name" maxlength="16" autocomplete="nickname" required><button class="primary" id="save-button">Salvar</button></div>
+  </form>
+  <p id="save-note" role="status"></p>
+  <div class="actions"><button id="again" class="primary">Jogar de novo</button><button id="home" class="plain">Voltar ao site</button></div>
+</dialog>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
