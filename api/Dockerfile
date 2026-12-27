@@ -1,5 +1,5 @@
 # A imagem de partida: o Node na versão 22
-FROM node:22
+FROM node:22-alpine
 
 # A pasta de trabalho dentro da imagem
 WORKDIR /app
