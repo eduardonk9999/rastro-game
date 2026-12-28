@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Instala exatamente o que está no package-lock.json
-RUN npm ci
+RUN npm ci --omit=dev
 
 # Depois, o código: as duas pastas que a API usa (veja o README)
 COPY api ./api
@@ -18,4 +18,5 @@ COPY game ./game
 EXPOSE 8080
 
 # O comando que inicia a API (procure em "scripts" no package.json)
-CMD ["npm", "start"]
+USER node
+CMD ["node", "api/server.js"]
